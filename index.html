@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kai.X's Science Project · Lithium Atom</title>
+<style>
+  :root{
+    --blue: #1d4ed8;
+    --blue-light: #3b82f6;
+    --blue-pale: #eff6ff;
+    --blue-mist: #dbeafe;
+    --text: #1e293b;
+    --text-soft: #64748b;
+    --white: #ffffff;
+    --radius: 16px;
+    --shadow: 0 10px 30px rgba(29,78,216,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    background: var(--white);
+    color: var(--text);
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  .hidden{display:none !important}
+
+  /* ========== 首页 ========== */
+  #page-home{
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 0%, var(--blue-mist), transparent 70%),
+      var(--white);
+  }
+  .home-badge{
+    font-size: .78rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--blue);
+    background: var(--blue-pale);
+    padding: 6px 16px;
+    border-radius: 999px;
+    margin-bottom: 28px;
+    font-weight: 600;
+  }
+  #page-home h1{
+    font-size: clamp(2.2rem, 6vw, 3.8rem);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.15;
+    color: var(--text);
+    max-width: 720px;
+  }
+  #page-home h1 span{color: var(--blue)}
+  .home-sub{
+    margin-top: 18px;
+    font-size: 1.05rem;
+    color: var(--text-soft);
+    max-width: 520px;
+  }
+  .enter-btn{
+    margin-top: 42px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--blue);
+    color: var(--white);
+    border: none;
+    padding: 16px 38px;
+    font-size: 1.08rem;
+    font-weight: 600;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(29,78,216,.28);
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    font-family: inherit;
+  }
+  .enter-btn:hover{
+    background: #1e40af;
+    transform: translateY(-2px);
+    box-shadow: 0 16px 36px rgba(29,78,216,.34);
+  }
+  .enter-btn:active{transform: translateY(0)}
+  .enter-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ========== 内页布局 ========== */
+  #page-atom{
+    background: var(--white);
+    min-height: 100vh;
+    padding-bottom: 80px;
+  }
+  .topbar{
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255,255,255,.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--blue-mist);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .topbar-title{
+    font-weight: 700;
+    font-size: .95rem;
+    color: var(--blue);
+    letter-spacing: -.01em;
+  }
+  .back-btn{
+    background: none;
+    border: 1px solid var(--blue-mist);
+    color: var(--blue);
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: .88rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background .2s, border-color .2s;
+  }
+  .back-btn:hover{background: var(--blue-pale);border-color: var(--blue-light)}
+
+  .atom-header{
+    text-align: center;
+    padding: 56px 20px 20px;
+    max-width: 820px;
+    margin: 0 auto;
+  }
+  .atom-header .kicker{
+    font-size: .78rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--blue-light);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .atom-header h2{
+    font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.2;
+  }
+  .atom-header h2 em{
+    font-style: normal;
+    color: var(--blue);
+  }
+  .atom-header .en{
+    display: block;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-soft);
+    margin-top: 8px;
+  }
+
+  /* 可视化区 */
+  .viz-wrap{
+    max-width: 860px;
+    margin: 36px auto 0;
+    padding: 0 20px;
+  }
+  .viz-card{
+    background: var(--blue-pale);
+    border: 1px solid var(--blue-mist);
+    border-radius: var(--radius);
+    padding: 28px 20px 18px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .viz-label{
+    position: absolute;
+    top: 14px;
+    left: 18px;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--blue);
+    background: var(--white);
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--blue-mist);
+  }
+  .viz-canvas-box{
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    margin: 16px auto 0;
+    aspect-ratio: 1/1;
+  }
+  #atomCanvas{
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .viz-caption{
+    text-align: center;
+    font-size: .85rem;
+    color: var(--text-soft);
+    margin-top: 14px;
+    line-height: 1.6;
+  }
+  .viz-caption strong{color: var(--blue)}
+
+  /* 对比开关 */
+  .mode-switch{
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+  .mode-switch button{
+    font-family: inherit;
+    font-size: .8rem;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--blue-mist);
+    background: var(--white);
+    color: var(--text-soft);
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .mode-switch button.active{
+    background: var(--blue);
+    border-color: var(--blue);
+    color: var(--white);
+  }
+
+  /* 知识卡片 */
+  .content{
+    max-width: 860px;
+    margin: 56px auto 0;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .card{
+    background: var(--white);
+    border: 1px solid var(--blue-mist);
+    border-radius: var(--radius);
+    padding: 30px 28px;
+    box-shadow: 0 4px 16px rgba(29,78,216,.04);
+  }
+  .card h3{
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  .card h3 .en-sub{
+    display: block;
+    font-size: .82rem;
+    font-weight: 500;
+    color: var(--text-soft);
+    margin-top: 2px;
+    letter-spacing: 0;
+  }
+  .card p{
+    margin-top: 14px;
+    font-size: .96rem;
+    color: var(--text);
+  }
+  .card p.en{
+    font-size: .88rem;
+    color: var(--text-soft);
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--blue-mist);
+  }
+  .card ul{
+    margin: 12px 0 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: .94rem;
+  }
+  .card ul li::marker{color: var(--blue-light)}
+  .card ul li .en-inline{
+    display: block;
+    font-size: .84rem;
+    color: var(--text-soft);
+  }
+
+  .data-grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .data-item{
+    background: var(--blue-pale);
+    border-radius: 12px;
+    padding: 16px 14px;
+    text-align: center;
+    border: 1px solid transparent;
+  }
+  .data-item .num{
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--blue);
+    line-height: 1.2;
+  }
+  .data-item .lab{
+    font-size: .76rem;
+    color: var(--text-soft);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  .tag-row{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .tag{
+    background: var(--blue-pale);
+    color: var(--blue);
+    font-size: .78rem;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 999px;
+  }
+
+  .footer-note{
+    text-align: center;
+    font-size: .78rem;
+    color: var(--text-soft);
+    margin-top: 48px;
+    padding: 0 20px;
+  }
+
+  @media (max-width: 600px){
+    .card{padding: 24px 20px}
+    .topbar{padding: 12px 16px}
+    .atom-header{padding: 40px 16px 12px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== 首页 ==================== -->
+<section id="page-home">
+  <div class="home-badge">Science Project · 科学项目</div>
+  <h1>Kai.X's <span>Science Project</span></h1>
+  <p class="home-sub">
+    Lithium Atom Model — 从玻尔轨道到量子电子云<br>
+    <span style="font-size:.9rem">From Bohr orbits to the quantum electron cloud</span>
+  </p>
+  <button class="enter-btn" onclick="enterAtom()">
+    Explore Lithium Atom
+    <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  </button>
+</section>
+
+<!-- ==================== 锂原子页 ==================== -->
+<section id="page-atom" class="hidden">
+  <div class="topbar">
+    <span class="topbar-title">Kai.X's Science Project</span>
+    <button class="back-btn" onclick="goHome()">← Back / 返回</button>
+  </div>
+
+  <header class="atom-header">
+    <div class="kicker">Atomic Structure · 原子结构</div>
+    <h2>Lithium Atom Model <em>锂原子模型</em></h2>
+    <span class="en">Quantum Mechanical Motion &amp; Structure · 量子力学运动与结构</span>
+  </header>
+
+  <!-- 可视化区 -->
+  <div class="viz-wrap">
+    <div class="viz-card">
+      <span class="viz-label">Quantum Electron Cloud</span>
+      <div class="viz-canvas-box">
+        <canvas id="atomCanvas" width="920" height="920"></canvas>
+      </div>
+      <div class="mode-switch">
+        <button id="btnCloud" class="active" onclick="setMode('cloud')">电子云 Electron Cloud</button>
+        <button id="btnBohr" onclick="setMode('bohr')">玻尔轨道 Bohr Orbits</button>
+      </div>
+      <p class="viz-caption">
+        点击上方按钮切换视角。<strong>电子云模式</strong>中，蓝点的闪烁位置代表电子出现的<strong>概率密度</strong>；
+        电子并没有固定轨道，只在一定区域内以概率形式“弥漫”存在。
+      </p>
+    </div>
+  </div>
+
+  <!-- 知识卡片 -->
+  <div class="content">
+
+    <!-- 1. 基本身份 -->
+    <article class="card">
+      <h3>① 锂原子是谁？ <span class="en-sub">What is a lithium atom?</span></h3>
+      <p>
+        锂（Li）是元素周期表第三号元素，也是<strong>最轻的金属</strong>。一个中性锂原子由 <strong>3 个质子</strong>、<strong>4 个中子</strong>（最常见同位素 Li-7）和 <strong>3 个电子</strong>组成[reference:1]。
+        它的电子排布为 <strong>1s² 2s¹</strong>，最外层只有 1 个电子，这决定了锂活泼的化学性质——它很容易失去这个电子，变成 Li⁺ 离子[reference:2]。
+      </p>
+      <p class="en">
+        Lithium (Li) is the lightest metal. A neutral lithium atom contains 3 protons, 4 neutrons (in the most common isotope, Li-7), and 3 electrons, with the electron configuration 1s² 2s¹. The single valence electron makes lithium highly reactive — it readily loses it to form Li⁺.
+      </p>
+      <div class="data-grid">
+        <div class="data-item"><div class="num">3</div><div class="lab">Protons 质子</div></div>
+        <div class="data-item"><div class="num">4</div><div class="lab">Neutrons 中子</div></div>
+        <div class="data-item"><div class="num">3</div><div class="lab">Electrons 电子</div></div>
+        <div class="data-item"><div class="num">1s² 2s¹</div><div class="lab">Configuration 排布</div></div>
+      </div>
+    </article>
+
+    <!-- 2. 质子中子电子 -->
+    <article class="card">
+      <h3>② 质子、中子与电子 <span class="en-sub">Protons, neutrons &amp; electrons</span></h3>
+      <p>
+        <strong>质子</strong>带正电，数目决定了元素的身份——锂的 3 个质子意味着它永远是锂。<strong>中子</strong>不带电，与质子一起挤在原子核里，提供核力把核“粘”住。同一种元素的中子数可以不同，这些不同中子数的原子互为<strong>同位素</strong>：天然锂中 Li-7（4 个中子）约占 92.5%，Li-6（3 个中子）约占 7.5%。
+        <strong>电子</strong>带负电，在核外运动。电子才是化学反应的主角——原子的化学行为几乎完全由最外层电子决定。
+      </p>
+      <p class="en">
+        Protons are positively charged and define the element: 3 protons always means lithium. Neutrons carry no charge and help bind the nucleus. Isotopes are atoms with the same proton number but different neutron numbers — natural lithium is about 92.5% Li-7 (4 neutrons) and 7.5% Li-6 (3 neutrons). Electrons are negatively charged and govern chemical behavior; the outermost electrons dictate how an atom reacts.
+      </p>
+    </article>
+
+    <!-- 3. 量子力学运动 -->
+    <article class="card">
+      <h3>③ 量子力学中的电子运动 <span class="en-sub">Electron motion in quantum mechanics</span></h3>
+      <p>
+        你上传的图片是经典的<strong>玻尔模型</strong>：电子像行星一样沿固定圆轨道绕核运动。这个模型在初中和高中早期很常用，但它并不是最准确的描述。
+        在<strong>量子力学</strong>中，电子没有确定的“轨道”，我们无法同时知道它在某一时刻的确切位置。取而代之的是<strong>概率密度</strong>——电子在核外某处出现的可能性大小[reference:4]。电子在空间中的概率分布像一团“云”，称为<strong>电子云</strong>（electron cloud）。
+      </p>
+      <p>
+        锂的 3 个电子中，2 个占据 <strong>1s 轨道</strong>（靠近核、概率密度集中），1 个占据 <strong>2s 轨道</strong>（离核较远、分布更弥散）。1s 和 2s 都是球形对称的，但 2s 电子云的范围大得多，在更远处被找到的概率更高。
+      </p>
+      <p class="en">
+        The image you uploaded is the classic Bohr model, where electrons travel along fixed circular orbits like planets. In quantum mechanics, electrons do not have definite orbits; instead, we describe them by probability density — the likelihood of finding an electron at a given location. The spatial distribution of this probability is called the electron cloud. In lithium, two electrons occupy the compact 1s orbital, while the third occupies the more diffuse 2s orbital, which extends farther from the nucleus.
+      </p>
+      <div class="tag-row">
+        <span class="tag">概率密度 Probability density</span>
+        <span class="tag">电子云 Electron cloud</span>
+        <span class="tag">1s / 2s 轨道</span>
+        <span class="tag">不确定性 Uncertainty</span>
+      </div>
+    </article>
+
+    <!-- 4. 应用 -->
+    <article class="card">
+      <h3>④ 锂的应用 <span class="en-sub">Applications of lithium</span></h3>
+      <ul>
+        <li>
+          <strong>锂离子电池</strong>：锂的电极电势低、原子量小，使锂电池具有高能量密度和轻量化的优势。手机、笔记本电脑、电动汽车的电池都依赖锂离子在正负极之间来回“摇椅式”迁移[reference:5][reference:6]。
+          <span class="en-inline">Lithium-ion batteries: low electrode potential and low atomic mass give lithium batteries high energy density and light weight. Li⁺ ions shuttle between electrodes during charge and discharge.</span>
+        </li>
+        <li>
+          <strong>轻质合金</strong>：铝锂合金既轻又强，用于飞机制造，可显著减轻机身重量[reference:7]。
+          <span class="en-inline">Lightweight alloys: aluminum–lithium alloys are strong and light, used in aircraft to reduce weight.</span>
+        </li>
+        <li>
+          <strong>冶金与化工</strong>：锂可作为脱氧剂、润滑剂；氢氧化锂可吸收二氧化碳，用于航天器生命保障系统[reference:8]。
+          <span class="en-inline">Metallurgy &amp; chemical industry: lithium serves as a deoxidizer and lubricant; lithium hydroxide absorbs CO₂ in spacecraft life-support systems.</span>
+        </li>
+      </ul>
+    </article>
+
+  </div>
+
+  <p class="footer-note">Kai.X's Science Project · Lithium Atom Model · 蓝白简约 · 双语科普</p>
+</section>
+
+<script>
+/* ==================== 页面切换 ==================== */
+function enterAtom(){
+  document.getElementById('page-home').classList.add('hidden');
+  document.getElementById('page-atom').classList.remove('hidden');
+  window.scrollTo({top:0, behavior:'instant'});
+  initCanvas();
+}
+function goHome(){
+  document.getElementById('page-atom').classList.add('hidden');
+  document.getElementById('page-home').classList.remove('hidden');
+  window.scrollTo({top:0, behavior:'instant'});
+  stopCanvas();
+}
+
+/* ==================== Canvas 原子可视化 ==================== */
+const canvas = document.getElementById('atomCanvas');
+const ctx = canvas.getContext('2d');
+let W, H, cx, cy, R;
+let animId = null;
+let mode = 'cloud'; // 'cloud' | 'bohr'
+let particles = [];
+let t = 0;
+
+function resize(){
+  const box = canvas.parentElement;
+  const size = Math.min(box.clientWidth, 460);
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = size * dpr;
+  canvas.height = size * dpr;
+  canvas.style.width = size + 'px';
+  canvas.style.height = size + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  W = size; H = size;
+  cx = W / 2; cy = H / 2;
+  R = W * 0.36;
+}
+
+function initCanvas(){
+  resize();
+  buildParticles();
+  if (!animId) loop();
+}
+
+function buildParticles(){
+  particles = [];
+  // 电子云粒子：1s 区域（靠近核）与 2s 区域（弥散）
+  for (let i = 0; i < 140; i++){
+    const isInner = i < 80;
+    // 1s: 高斯集中在 0.18R~0.42R；2s: 更分散，0.45R~0.85R
+    const r = isInner
+      ? R * (0.16 + Math.random() * 0.28)
+      : R * (0.44 + Math.random() * 0.42);
+    const a = Math.random() * Math.PI * 2;
+    particles.push({
+      x: cx + Math.cos(a) * r,
+      y: cy + Math.sin(a) * r,
+      baseX: cx + Math.cos(a) * r,
+      baseY: cy + Math.sin(a) * r,
+      r: isInner ? 2.2 : 1.8,
+      alpha: 0,
+      targetAlpha: isInner ? (0.35 + Math.random() * 0.5) : (0.22 + Math.random() * 0.45),
+      phase: Math.random() * Math.PI * 2,
+      inner: isInner
+    });
+  }
+}
+
+function drawBackground(){
+  ctx.clearRect(0, 0, W, H);
+  // 柔和的径向底色
+  const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.5);
+  grad.addColorStop(0, 'rgba(219,234,254,0.45)');
+  grad.addColorStop(0.6, 'rgba(239,246,255,0.18)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function drawNucleus(){
+  const nr = R * 0.105;
+  // 质子（红）与中子（黄）簇
+  const cluster = [
+    {dx: -0.5, dy: -0.45, c: '#dc2626'}, // proton
+    {dx: 0.5, dy: -0.5, c: '#f59e0b'}, // neutron
+    {dx: 0.0, dy: 0.0, c: '#dc2626'}, // proton
+    {dx: -0.55, dy: 0.5, c: '#f59e0b'}, // neutron
+    {dx: 0.55, dy: 0.45, c: '#dc2626'}, // proton
+    {dx: 0.0, dy: -0.95, c: '#f59e0b'}, // neutron
+    {dx: 0.0, dy: 0.95, c: '#f59e0b'} // neutron
+  ];
+  cluster.forEach(n => {
+    const x = cx + n.dx * nr * 0.78;
+    const y = cy + n.dy * nr * 0.78;
+    const g = ctx.createRadialGradient(x - nr * 0.22, y - nr * 0.22, nr * 0.08, x, y, nr * 0.62);
+    g.addColorStop(0, n.c === '#dc2626' ? '#fca5a5' : '#fde68a');
+    g.addColorStop(1, n.c);
+    ctx.beginPath();
+    ctx.arc(x, y, nr * 0.56, 0, Math.PI * 2);
+    ctx.fillStyle = g;
+    ctx.fill();
+  });
+  // 核外柔光
+  const glow = ctx.createRadialGradient(cx, cy, nr * 0.3, cx, cy, nr * 2.6);
+  glow.addColorStop(0, 'rgba(59,130,246,0.16)');
+  glow.addColorStop(1, 'rgba(59,130,246,0)');
+  ctx.beginPath();
+  ctx.arc(cx, cy, nr * 2.6, 0, Math.PI * 2);
+  ctx.fillStyle = glow;
+  ctx.fill();
+}
+
+function drawCloud(){
+  // 1s 弥散底云
+  const g1 = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.5);
+  g1.addColorStop(0, 'rgba(59,130,246,0.20)');
+  g1.addColorStop(0.7, 'rgba(59,130,246,0.06)');
+  g1.addColorStop(1, 'rgba(59,130,246,0)');
+  ctx.fillStyle = g1;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R * 0.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 2s 外层弥散云
+  const g2 = ctx.createRadialGradient(cx, cy, R * 0.35, cx, cy, R * 0.95);
+  g2.addColorStop(0, 'rgba(96,165,250,0.10)');
+  g2.addColorStop(0.5, 'rgba(96,165,250,0.06)');
+  g2.addColorStop(1, 'rgba(96,165,250,0)');
+  ctx.fillStyle = g2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R * 0.95, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 粒子闪烁（概率密度）
+  particles.forEach(p => {
+    // 轻微随机抖动，模拟概率分布
+    const jitter = p.inner ? R * 0.035 : R * 0.06;
+    const dx = Math.sin(t * 1.3 + p.phase) * jitter;
+    const dy = Math.cos(t * 1.1 + p.phase * 1.7) * jitter;
+    const x = p.baseX + dx;
+    const y = p.baseY + dy;
+
+    // 闪烁
+    p.alpha += (p.targetAlpha - p.alpha) * 0.06;
+    const flicker = 0.65 + 0.35 * Math.sin(t * 2.4 + p.phase);
+    ctx.beginPath();
+    ctx.arc(x, y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(37,99,235,${p.alpha * flicker})`;
+    ctx.fill();
+  });
+
+  // 在 2s 区域外缘加一层极淡的环，暗示概率分布范围
+  ctx.beginPath();
+  ctx.arc(cx, cy, R * 0.88, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(59,130,246,0.10)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 6]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function drawBohr(){
+  // 两圈轨道
+  [0.55, 0.9].forEach((ratio, idx) => {
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * ratio, 0, Math.PI * 2);
+    ctx.strokeStyle = idx === 0 ? 'rgba(59,130,246,0.45)' : 'rgba(59,130,246,0.25)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+  });
+
+  // 2 个内层电子（1s），1 个外层电子（2s）
+  const speeds = [1.8, 1.8, 0.85];
+  const radii = [0.55, 0.55, 0.9];
+  const offsets = [0, Math.PI, Math.PI * 0.35];
+  for (let i = 0; i < 3; i++){
+    const ang = t * speeds[i] + offsets[i];
+    const x = cx + Math.cos(ang) * R * radii[i];
+    const y = cy + Math.sin(ang) * R * radii[i];
+    const g = ctx.createRadialGradient(x - 3, y - 3, 1, x, y, 8);
+    g.addColorStop(0, '#93c5fd');
+    g.addColorStop(1, '#1d4ed8');
+    ctx.beginPath();
+    ctx.arc(x, y, 7, 0, Math.PI * 2);
+    ctx.fillStyle = g;
+    ctx.fill();
+  }
+
+  // 说明文字
+  ctx.fillStyle = 'rgba(100,116,139,0.85)';
+  ctx.font = '600 11px -apple-system, "PingFang SC", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('经典玻尔模型：固定轨道 · Classical Bohr model: fixed orbits', cx, H - 10);
+}
+
+function loop(){
+  t += 0.016;
+  drawBackground();
+  drawNucleus();
+  if (mode === 'cloud') drawCloud();
+  else drawBohr();
+  animId = requestAnimationFrame(loop);
+}
+
+function stopCanvas(){
+  if (animId){ cancelAnimationFrame(animId); animId = null; }
+}
+
+function setMode(m){
+  mode = m;
+  document.getElementById('btnCloud').classList.toggle('active', m === 'cloud');
+  document.getElementById('btnBohr').classList.toggle('active', m === 'bohr');
+  if (!animId) loop();
+}
+
+window.addEventListener('resize', () => {
+  if (!document.getElementById('page-atom').classList.contains('hidden')){
+    resize();
+    buildParticles();
+  }
+});
+</script>
+</body>
+</html>
